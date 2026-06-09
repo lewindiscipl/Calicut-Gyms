@@ -3,1161 +3,912 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LewinOS</title>
+<title>Calicut Gym Finder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --bg:#080b0f;--bg2:#0e1318;--bg3:#141a22;--bg4:#1c242f;
-  --border:#1e2a38;--border2:#2a3a4d;
-  --text:#e8edf3;--text2:#8fa3ba;--text3:#4a6070;
-  --accent:#00c8ff;--accent2:#0099cc;--accent-dim:#002a38;
-  --green:#00e5a0;--green-dim:#00251a;
-  --amber:#ffb800;--amber-dim:#2a1e00;
-  --red:#ff4d6a;--red-dim:#2a0010;
-  --purple:#a78bfa;--purple-dim:#1a1230;
-  --radius:10px;--radius-lg:16px;
-}
-html,body{height:100%;background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:14px;overflow-x:hidden}
-#app{min-height:100vh;display:flex;flex-direction:column}
-::-webkit-scrollbar{width:4px;height:4px}
-::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
-#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);position:relative;overflow:hidden}
-#login-screen::before{content:'';position:absolute;top:-200px;left:-200px;width:600px;height:600px;background:radial-gradient(circle,#00c8ff08 0%,transparent 70%);pointer-events:none}
-#login-screen::after{content:'';position:absolute;bottom:-200px;right:-200px;width:500px;height:500px;background:radial-gradient(circle,#a78bfa06 0%,transparent 70%);pointer-events:none}
-.login-box{width:360px;padding:40px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg)}
-.login-logo{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text);letter-spacing:-0.5px;margin-bottom:6px}
-.login-logo span{color:var(--accent)}
-.login-sub{font-size:12px;color:var(--text3);margin-bottom:32px;letter-spacing:0.5px}
-.login-label{font-size:11px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;display:block}
-.login-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;transition:border-color 0.2s;margin-bottom:16px}
-.login-input:focus{border-color:var(--accent)}
-.login-check{display:flex;align-items:center;gap:8px;margin-bottom:24px;cursor:pointer;font-size:12px;color:var(--text2)}
-.login-check input{width:14px;height:14px;accent-color:var(--accent);cursor:pointer}
-.login-btn{width:100%;background:var(--accent);border:none;border-radius:var(--radius);padding:13px;color:#000;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:0.5px;transition:opacity 0.2s}
-.login-btn:hover{opacity:0.85}
-.login-error{color:var(--red);font-size:12px;margin-bottom:12px;display:none}
-#topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
-.topbar-left{display:flex;align-items:center;gap:20px}
-.logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--text);letter-spacing:-0.3px;cursor:pointer}
-.logo span{color:var(--accent)}
-.topbar-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3)}
-.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
-.topbar-right{display:flex;align-items:center;gap:12px}
-.sync-btn{background:none;border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;color:var(--text2);font-family:'JetBrains Mono',monospace;font-size:11px;cursor:pointer;transition:all 0.2s}
-.sync-btn:hover{border-color:var(--accent);color:var(--accent)}
-.logout-btn{background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;transition:color 0.2s;font-family:'JetBrains Mono',monospace}
-.logout-btn:hover{color:var(--red)}
-#main{display:flex;flex:1;min-height:0}
-#sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);padding:16px 0;flex-shrink:0;overflow-y:auto}
-.nav-section{margin-bottom:4px}
-.nav-section-label{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;padding:8px 20px 4px;display:block}
-.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;transition:background 0.15s;color:var(--text2);font-size:12px;border-left:2px solid transparent}
-.nav-item:hover{background:var(--bg3);color:var(--text)}
-.nav-item.active{background:var(--bg3);color:var(--accent);border-left-color:var(--accent)}
-.nav-icon{width:16px;height:16px;opacity:0.7;flex-shrink:0}
-.nav-item.active .nav-icon{opacity:1}
-#content{flex:1;overflow-y:auto;padding:28px}
-.page-header{margin-bottom:28px}
-.page-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--text);letter-spacing:-0.5px;margin-bottom:4px}
-.page-sub{font-size:12px;color:var(--text3)}
-.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px}
-.card-sm{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
-.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--text);margin-bottom:16px;letter-spacing:0.2px}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
-.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.metric{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
-.metric-label{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
-.metric-value{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:var(--text);line-height:1}
-.metric-value.accent{color:var(--accent)}
-.metric-value.green{color:var(--green)}
-.metric-value.amber{color:var(--amber)}
-.btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);border:none;border-radius:var(--radius);padding:9px 16px;color:#000;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:opacity 0.2s;letter-spacing:0.3px}
-.btn:hover{opacity:0.85}
-.btn-ghost{background:none;border:1px solid var(--border);color:var(--text2);font-family:'JetBrains Mono',monospace;font-size:12px;border-radius:var(--radius);padding:8px 14px;cursor:pointer;transition:all 0.2s}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
-.btn-danger{background:var(--red-dim);border:1px solid var(--red);color:var(--red);font-family:'JetBrains Mono',monospace;font-size:11px;border-radius:var(--radius);padding:6px 12px;cursor:pointer;transition:opacity 0.2s}
-.btn-danger:hover{opacity:0.8}
-.field{margin-bottom:16px}
-.field label{display:block;font-size:11px;color:var(--text2);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px}
-.input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 13px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;transition:border-color 0.2s}
-.input:focus{border-color:var(--accent)}
-.select{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 13px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;cursor:pointer}
-.textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 13px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;resize:vertical;min-height:80px;transition:border-color 0.2s}
-.textarea:focus{border-color:var(--accent)}
-.tag{display:inline-flex;align-items:center;gap:4px;background:var(--bg4);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--text2)}
-.tag.green{background:var(--green-dim);border-color:var(--green);color:var(--green)}
-.tag.amber{background:var(--amber-dim);border-color:var(--amber);color:var(--amber)}
-.tag.red{background:var(--red-dim);border-color:var(--red);color:var(--red)}
-.tag.accent{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
-.tag.purple{background:var(--purple-dim);border-color:var(--purple);color:var(--purple)}
-.tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--bg3);padding:4px;border-radius:var(--radius);border:1px solid var(--border)}
-.tab{flex:1;text-align:center;padding:8px;border-radius:7px;cursor:pointer;font-size:11px;color:var(--text2);transition:all 0.15s;letter-spacing:0.5px}
-.tab.active{background:var(--bg2);color:var(--accent);border:1px solid var(--border)}
-.list-item{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
-.list-item:last-child{border-bottom:none}
-.list-item-content{flex:1;min-width:0}
-.list-item-title{font-size:13px;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.list-item-sub{font-size:11px;color:var(--text3)}
-.checkbox{width:16px;height:16px;border:1px solid var(--border2);border-radius:4px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;margin-top:1px}
-.checkbox.checked{background:var(--accent);border-color:var(--accent)}
-.checkbox.checked::after{content:'✓';color:#000;font-size:10px;font-weight:700}
-.module-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden}
-.module-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--card-accent,var(--accent));opacity:0}
-.module-card:hover{border-color:var(--border2);transform:translateY(-1px)}
-.module-card:hover::before{opacity:1}
-.module-card-icon{width:36px;height:36px;border-radius:var(--radius);background:var(--card-accent-dim,var(--accent-dim));display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:18px}
-.module-card-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px}
-.module-card-desc{font-size:11px;color:var(--text3);line-height:1.5}
-.module-card-stats{display:flex;gap:12px;margin-top:14px;font-size:11px;color:var(--text3)}
-.module-card-stats span{color:var(--text);font-weight:500}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
-.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:28px;width:100%;max-width:480px;max-height:80vh;overflow-y:auto}
-.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
-.modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text)}
-.modal-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;line-height:1;transition:color 0.2s}
-.modal-close:hover{color:var(--text)}
-#toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
-.toast-item{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:12px 16px;font-size:12px;color:var(--text);display:flex;align-items:center;gap:8px;animation:slideIn 0.3s ease}
-.toast-item.success{border-color:var(--green);color:var(--green)}
-.toast-item.error{border-color:var(--red);color:var(--red)}
-@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
-.search-wrap{position:relative;margin-bottom:20px}
-.search-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 13px 10px 36px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;transition:border-color 0.2s}
-.search-input:focus{border-color:var(--accent)}
-.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px}
-.priority{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;letter-spacing:0.5px;text-transform:uppercase}
-.priority.high{background:var(--red-dim);color:var(--red);border:1px solid var(--red)}
-.priority.med{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber)}
-.priority.low{background:var(--green-dim);color:var(--green);border:1px solid var(--green)}
-.stage{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:10px;text-transform:uppercase;letter-spacing:0.5px}
-.stage.new{background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent)}
-.stage.contacted{background:var(--purple-dim);color:var(--purple);border:1px solid var(--purple)}
-.stage.interested{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber)}
-.stage.negotiating{background:#1a1500;color:#ffcc00;border:1px solid #ffcc00}
-.stage.closed{background:var(--green-dim);color:var(--green);border:1px solid var(--green)}
-.stage.rejected{background:var(--red-dim);color:var(--red);border:1px solid var(--red)}
-.screen-status{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:10px;text-transform:uppercase;letter-spacing:0.5px}
-.screen-status.planned{background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent)}
-.screen-status.active{background:var(--green-dim);color:var(--green);border:1px solid var(--green)}
-.screen-status.maintenance{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber)}
-.screen-status.removed{background:var(--red-dim);color:var(--red);border:1px solid var(--red)}
-.progress-bar{background:var(--bg4);border-radius:20px;height:6px;overflow:hidden;margin-top:8px}
-.progress-fill{height:100%;border-radius:20px;background:var(--accent);transition:width 0.5s}
-.empty-state{text-align:center;padding:48px 24px;color:var(--text3)}
-.empty-state-icon{font-size:32px;margin-bottom:12px;opacity:0.5}
-.empty-state p{font-size:12px;line-height:1.6}
-.qc-bar{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:24px;display:flex;gap:12px;align-items:center}
-.qc-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none}
-.qc-input:focus{border-color:var(--accent)}
-.qc-label{font-size:10px;color:var(--text3);letter-spacing:1px;margin-right:4px;white-space:nowrap}
-#offline-banner{background:var(--amber-dim);border-bottom:1px solid var(--amber);padding:8px 24px;font-size:12px;color:var(--amber);display:none;align-items:center;gap:8px}
-@media(max-width:768px){
-  #sidebar{display:none}
-  .grid-4{grid-template-columns:1fr 1fr}
-  .grid-3{grid-template-columns:1fr}
-  .grid-2{grid-template-columns:1fr}
-  #content{padding:16px}
-}
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --border: #e8e6e0;
+    --border-strong: #d0cec8;
+    --text: #1a1a18;
+    --text-secondary: #6b6964;
+    --text-muted: #9c9994;
+    --accent: #1d9e75;
+    --accent-light: #e1f5ee;
+    --accent-mid: #0f6e56;
+    --danger: #e24b4a;
+    --danger-light: #fcebeb;
+    --warning: #ba7517;
+    --warning-light: #faeeda;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+
+  .nav-logo {
+    width: 30px; height: 30px;
+    background: var(--accent);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: 12px; letter-spacing: -0.5px;
+  }
+
+  .nav-title { font-size: 15px; font-weight: 600; }
+  .nav-sub { font-size: 12px; color: var(--text-muted); }
+
+  .nav-tabs { display: flex; gap: 4px; }
+
+  .tab-btn {
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    border: none; background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; font-family: inherit;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .tab-btn:hover { background: var(--bg); color: var(--text); }
+  .tab-btn.active { background: var(--accent-light); color: var(--accent-mid); }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── FINDER ── */
+  .finder-layout { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+
+  .finder-header { margin-bottom: 20px; }
+  .finder-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .finder-header p { color: var(--text-secondary); font-size: 13px; }
+
+  .controls-bar {
+    display: flex; gap: 10px; margin-bottom: 16px;
+    flex-wrap: wrap; align-items: center;
+  }
+
+  .search-wrap { flex: 1; min-width: 200px; position: relative; }
+
+  .search-wrap svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); pointer-events: none;
+  }
+
+  .search-wrap input {
+    width: 100%; padding: 9px 12px 9px 35px;
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--surface); font-size: 13px; font-family: inherit;
+    color: var(--text); outline: none; transition: border 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+
+  select {
+    padding: 9px 32px 9px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--surface); font-size: 13px; font-family: inherit;
+    color: var(--text); cursor: pointer; outline: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239c9994' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+    transition: border 0.15s;
+  }
+  select:focus { border-color: var(--accent); }
+
+  .view-toggle {
+    display: flex; border: 1px solid var(--border);
+    border-radius: var(--radius-md); overflow: hidden;
+  }
+
+  .view-btn {
+    padding: 8px 12px; border: none; background: var(--surface);
+    color: var(--text-muted); cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; font-family: inherit;
+  }
+  .view-btn + .view-btn { border-left: 1px solid var(--border); }
+  .view-btn.active { background: var(--accent-light); color: var(--accent-mid); }
+
+  .stats-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+
+  .stat-chip {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 12px; font-size: 12px;
+    color: var(--text-secondary); display: flex; align-items: center; gap: 5px;
+  }
+  .stat-chip strong { color: var(--text); font-weight: 600; }
+
+  .locality-scroll {
+    display: flex; gap: 6px; overflow-x: auto;
+    padding-bottom: 4px; margin-bottom: 20px; scrollbar-width: none;
+  }
+  .locality-scroll::-webkit-scrollbar { display: none; }
+
+  .loc-pill {
+    flex-shrink: 0; padding: 5px 12px; border-radius: 20px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 12px; font-weight: 500; color: var(--text-secondary);
+    cursor: pointer; transition: all 0.15s; white-space: nowrap; font-family: inherit;
+  }
+  .loc-pill:hover { border-color: var(--accent); color: var(--accent-mid); }
+  .loc-pill.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* GRID */
+  .gym-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .gym-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 16px;
+    transition: all 0.15s; position: relative;
+  }
+  .gym-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: translateY(-1px);
+  }
+
+  .gym-card-initial {
+    width: 38px; height: 38px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--text-secondary);
+    margin-bottom: 12px; letter-spacing: -0.5px;
+  }
+
+  .gym-card-name {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    margin-bottom: 6px; line-height: 1.35;
+  }
+
+  .gym-card-loc {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: var(--text-muted);
+  }
+
+  /* LIST */
+  .gym-list-header {
+    display: grid; grid-template-columns: 1fr 160px 60px;
+    padding: 8px 16px;
+    font-size: 11px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-md) var(--radius-md) 0 0; border-bottom: none;
+  }
+
+  .gym-list-body {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 0 0 var(--radius-md) var(--radius-md); overflow: hidden;
+  }
+
+  .gym-list-row {
+    display: grid; grid-template-columns: 1fr 160px 60px;
+    padding: 11px 16px; border-bottom: 1px solid var(--border);
+    align-items: center; transition: background 0.1s; font-size: 13px;
+  }
+  .gym-list-row:last-child { border-bottom: none; }
+  .gym-list-row:hover { background: var(--bg); }
+  .gym-list-row .name { font-weight: 500; }
+  .gym-list-row .loc-tag { font-size: 12px; color: var(--text-secondary); }
+  .gym-list-row .idx { font-size: 11px; color: var(--text-muted); }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--text-muted);
+  }
+  .empty-state p { font-size: 14px; margin-bottom: 4px; color: var(--text-secondary); }
+  .empty-state small { font-size: 12px; }
+
+  /* ── SETTINGS ── */
+  .settings-layout { max-width: 680px; margin: 0 auto; padding: 28px 24px; }
+  .settings-layout h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .settings-layout > p { color: var(--text-secondary); font-size: 13px; margin-bottom: 28px; }
+
+  /* JSONBIN SETUP BANNER */
+  .setup-banner {
+    background: var(--warning-light);
+    border: 1px solid #e9c87a;
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+  .setup-banner strong { color: var(--warning); display: block; margin-bottom: 4px; font-size: 13px; }
+  .setup-banner p { color: #7a5010; line-height: 1.6; margin-bottom: 10px; }
+  .setup-banner a { color: var(--warning); font-weight: 500; }
+
+  .setup-fields { display: flex; flex-direction: column; gap: 8px; }
+  .setup-fields input {
+    width: 100%; padding: 8px 12px;
+    border: 1px solid #e9c87a; border-radius: var(--radius-md);
+    font-size: 12px; font-family: 'Inter', monospace;
+    color: var(--text); background: white; outline: none;
+  }
+  .setup-fields input:focus { border-color: var(--warning); }
+  .setup-fields input::placeholder { color: var(--text-muted); }
+
+  .btn-save-config {
+    padding: 7px 14px; border-radius: var(--radius-md);
+    background: var(--warning); border: none; color: white;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    font-family: inherit; transition: opacity 0.15s; margin-top: 4px;
+    align-self: flex-start;
+  }
+  .btn-save-config:hover { opacity: 0.85; }
+
+  .config-status {
+    font-size: 12px; margin-top: 6px; display: none;
+  }
+  .config-status.ok { color: var(--accent-mid); display: block; }
+  .config-status.err { color: var(--danger); display: block; }
+
+  /* connected indicator */
+  .cloud-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--accent-light); border: 1px solid #9fe1cb;
+    border-radius: 20px; padding: 3px 10px;
+    font-size: 11px; font-weight: 500; color: var(--accent-mid);
+  }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  .settings-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 20px;
+  }
+
+  .settings-section-header {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .settings-section-header h2 { font-size: 14px; font-weight: 600; }
+  .settings-section-header span { font-size: 12px; color: var(--text-muted); }
+
+  .add-form { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .form-row { display: flex; gap: 10px; }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .form-group label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+  .form-group input, .form-group select {
+    width: 100%; padding: 9px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    font-size: 13px; font-family: inherit;
+    color: var(--text); background: var(--bg); outline: none; transition: border 0.15s;
+    appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); background: var(--surface); }
+
+  .btn-add {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; background: var(--accent); color: white;
+    border: none; border-radius: var(--radius-md);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: background 0.15s; font-family: inherit; align-self: flex-start;
+  }
+  .btn-add:hover { background: var(--accent-mid); }
+  .btn-add:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .form-msg { font-size: 12px; padding: 8px 12px; border-radius: var(--radius-sm); display: none; }
+  .form-msg.success { background: var(--accent-light); color: var(--accent-mid); display: block; }
+  .form-msg.error { background: var(--danger-light); color: var(--danger); display: block; }
+
+  .settings-filter { padding: 12px 18px; border-bottom: 1px solid var(--border); }
+  .settings-filter input {
+    width: 100%; padding: 8px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    font-size: 13px; font-family: inherit; color: var(--text); outline: none;
+    transition: border 0.15s;
+  }
+  .settings-filter input:focus { border-color: var(--accent); }
+
+  .settings-gym-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 18px; border-bottom: 1px solid var(--border); gap: 12px;
+  }
+  .settings-gym-row:last-child { border-bottom: none; }
+  .settings-gym-info .name { font-size: 13px; font-weight: 500; }
+  .settings-gym-info .loc { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+
+  .btn-delete {
+    flex-shrink: 0; padding: 5px 10px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-muted);
+    font-size: 12px; cursor: pointer; transition: all 0.15s;
+    font-family: inherit; display: flex; align-items: center; gap: 4px;
+  }
+  .btn-delete:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-light); }
+
+  .btn-reset {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; background: transparent;
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    font-size: 13px; font-weight: 500; color: var(--text-secondary);
+    cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .btn-reset:hover { border-color: var(--warning); color: var(--warning); background: var(--warning-light); }
+
+  /* loading overlay */
+  .loading-bar {
+    height: 2px; background: var(--accent);
+    width: 0; transition: width 0.4s; position: fixed; top: 0; left: 0; z-index: 999;
+  }
+
+  @media (max-width: 600px) {
+    .form-row { flex-direction: column; }
+    .gym-grid { grid-template-columns: 1fr 1fr; }
+    .gym-list-row, .gym-list-header { grid-template-columns: 1fr 110px; }
+    .gym-list-row .idx, .gym-list-header .col-num { display: none; }
+  }
 </style>
 </head>
 <body>
-<div id="app"></div>
-<div id="toast"></div>
+
+<div class="loading-bar" id="loadingBar"></div>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">CG</div>
+    <div>
+      <div class="nav-title">Calicut Gym Finder</div>
+      <div class="nav-sub">Kozhikode District</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" id="tab-finder" onclick="showPage('finder', this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Explore
+    </button>
+    <button class="tab-btn" id="tab-settings" onclick="showPage('settings', this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </button>
+  </div>
+</nav>
+
+<!-- FINDER -->
+<div id="page-finder" class="page active">
+  <div class="finder-layout">
+    <div class="finder-header">
+      <h1>Find a gym in Calicut</h1>
+      <p>Browse, filter and sort all gyms across Kozhikode district.</p>
+    </div>
+    <div class="controls-bar">
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="Search gym name or locality…" oninput="renderGyms()">
+      </div>
+      <select id="sortSelect" onchange="renderGyms()">
+        <option value="name-asc">Name A → Z</option>
+        <option value="name-desc">Name Z → A</option>
+        <option value="loc-asc">Locality A → Z</option>
+        <option value="loc-desc">Locality Z → A</option>
+      </select>
+      <div class="view-toggle">
+        <button class="view-btn active" id="gridBtn" onclick="setView('grid')" title="Grid view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+        <button class="view-btn" id="listBtn" onclick="setView('list')" title="List view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="stats-row" id="statsRow"></div>
+    <div class="locality-scroll" id="localityPills"></div>
+    <div id="gymContainer"></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="page-settings" class="page">
+  <div class="settings-layout">
+    <h1>Settings</h1>
+    <p>Connect cloud storage so your gym data syncs across all devices, then add or remove gyms.</p>
+
+    <!-- JSONBIN CONFIG -->
+    <div class="setup-banner" id="setupBanner">
+      <strong>Connect cloud storage</strong>
+      <p>
+        This uses <a href="https://jsonbin.io" target="_blank">JSONBin.io</a> — a free service to store your gym list in the cloud.
+        Sign up free at jsonbin.io, create a new Bin with <code>{"gyms":[]}</code> as the initial content, then paste your credentials below. On first connect, all 143 gyms will be pushed automatically.
+        Your API key and Bin ID are saved only in this browser and never sent anywhere except jsonbin.io.
+      </p>
+      <div class="setup-fields">
+        <input type="password" id="cfgApiKey" placeholder="API Key  (X-Master-Key from jsonbin.io)" autocomplete="off">
+        <input type="text" id="cfgBinId" placeholder="Bin ID  (the ID from your bin's URL)" autocomplete="off">
+        <button class="btn-save-config" onclick="saveConfig()">Save and connect</button>
+        <div class="config-status" id="configStatus"></div>
+      </div>
+    </div>
+
+    <div id="connectedBadge" style="display:none; margin-bottom:20px;">
+      <span class="cloud-badge">
+        <span class="dot"></span>
+        Connected to JSONBin cloud
+      </span>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-header"><h2>Add a gym</h2></div>
+      <div class="add-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Gym name</label>
+            <input type="text" id="addName" placeholder="e.g. Beast Fitness">
+          </div>
+          <div class="form-group">
+            <label>Locality</label>
+            <input type="text" id="addLoc" placeholder="e.g. Chevayur" list="locSuggestions">
+            <datalist id="locSuggestions"></datalist>
+          </div>
+        </div>
+        <div class="form-msg" id="addMsg"></div>
+        <button class="btn-add" id="btnAdd" onclick="addGym()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add gym
+        </button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-header">
+        <h2>All gyms</h2>
+        <span id="gymCountLabel"></span>
+      </div>
+      <div class="settings-filter">
+        <input type="text" id="settingsSearch" placeholder="Filter by name or locality…" oninput="renderSettings()">
+      </div>
+      <div id="settingsList"></div>
+    </div>
+
+    <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <button class="btn-reset" onclick="resetData()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.86"/></svg>
+        Reset to default data
+      </button>
+      <span style="font-size:12px; color:var(--text-muted);">Restores the original 143 gyms</span>
+    </div>
+  </div>
+</div>
 
 <script>
-const JSONBIN_BIN_ID = '6a238aa1da38895dfe8f6a56';
-const JSONBIN_KEY = '$2a$10$CIHnQinqYxnaRDkfr.tDBu0RXUclMvjiQMT4SIyMtt6WGNeooJW3S';
-const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+/* ═══════════════════════════════════════
+   DEFAULT DATA
+═══════════════════════════════════════ */
+const DEFAULT_GYMS = [
+  {name:"Belly Gym",loc:"Puthiyara"},{name:"Taurus Fitness",loc:"Nadakkavu"},
+  {name:"Team Greenz",loc:"Thondayad"},{name:"Better Life Fitness",loc:"Meenchanda"},
+  {name:"Ark Fitness Center",loc:"Malaparamba"},{name:"FitPro Fitness Club",loc:"Karaparamba"},
+  {name:"Fitness Time Pro",loc:"Kozhikode"},{name:"FitFat Studio",loc:"Thondayad"},
+  {name:"Life Gym",loc:"Mankavu"},{name:"Xhale Fitness",loc:"Kottooli"},
+  {name:"Shred Fitness",loc:"Puthiyara"},{name:"Kenzo Fitness",loc:"Chevayur"},
+  {name:"New World Gym",loc:"Westhill"},{name:"Arsenal Fitness",loc:"Malaparamba"},
+  {name:"Longefit",loc:"Chevarambalam"},{name:"Turtles Fitness",loc:"YMCA"},
+  {name:"Beast Fitness",loc:"Chevayur"},{name:"Fitmax Fitness",loc:"Kunduparamba"},
+  {name:"OZ Fit",loc:"Chevayur"},{name:"Evolution Fitness",loc:"Mankavu"},
+  {name:"Rabzfit Fitness",loc:"Thondayad"},{name:"Red Rockz Health Club",loc:"Eranhipalam"},
+  {name:"FT60 Warehouse Gym",loc:"Chevayur"},{name:"Runners Fitness",loc:"Eranhipalam"},
+  {name:"New Fitness First",loc:"Puthiyara"},{name:"Mettle Fitness",loc:"Puthiyara"},
+  {name:"Power World Fitness",loc:"Kozhikode"},{name:"Titan Fitness",loc:"Thondayad"},
+  {name:"Cureocity Fitness",loc:"Thondayad"},{name:"Stallion Total Fitness",loc:"Puthiyara"},
+  {name:"Golden's Gym",loc:"Westhill"},{name:"Barbel Club",loc:"Kuthiravattom"},
+  {name:"Elyx Fitness Club",loc:"Kacheri"},{name:"Axefit Studio",loc:"Kallai"},
+  {name:"Rule One Fitness Arena",loc:"Karaparamba"},{name:"Kenzo Academy",loc:"Chevayur"},
+  {name:"NOXUZ",loc:"Kozhikode"},{name:"Encore MMA",loc:"Puthiyara"},
+  {name:"Life Gym",loc:"Pottammal"},{name:"Circuit Fitness",loc:"Kunduparamba"},
+  {name:"Conquer Fitness",loc:"Kallai"},{name:"Arvions",loc:"Arayidathupalam"},
+  {name:"Niafia Wellness",loc:"Chevayur"},{name:"Gyno Gym",loc:"Palazhi"},
+  {name:"Kempo Fitness",loc:"Mankavu"},{name:"Phoenix Fight Club",loc:"Nadakkavu"},
+  {name:"New Fitness First Ladies",loc:"Westhill"},{name:"Alesttra Fitness",loc:"Chevarambalam"},
+  {name:"The Giants",loc:"Kakkodi"},{name:"Pro 11 Fitness",loc:"MedicalCollege"},
+  {name:"Vibez Fitness",loc:"Kunnamangalam"},{name:"Fit Hub",loc:"Kuttikattoor"},
+  {name:"NK Fitness",loc:"Peringolam"},{name:"Gauge Fit",loc:"Chathamangalam"},
+  {name:"Armando Muscle Club",loc:"Mavoor"},{name:"Austin Fitness",loc:"Pantheerankavu"},
+  {name:"MyoFlex",loc:"Kunnamangalam"},{name:"Yeah Buddy Fitness",loc:"Polur"},
+  {name:"Fit & Strong Fitness",loc:"Koduvally"},{name:"Primal Fitness Hub",loc:"Palazhi"},
+  {name:"Klaan Fitness",loc:"Palazhi"},{name:"FitFlex Studio",loc:"Palazhi"},
+  {name:"iFitness",loc:"Palazhi"},{name:"Fit Squad",loc:"Palazhi"},
+  {name:"TryFit Studio",loc:"Malaparamba"},{name:"Bliss My Esprit",loc:"Palazhi"},
+  {name:"PGM Fitness",loc:"Pantheerankavu"},{name:"Fly Fitness",loc:"Pantheerankavu"},
+  {name:"Orange Fitclub",loc:"Pantheerankavu"},{name:"S.Fit Studio",loc:"Palazhi"},
+  {name:"R Fit Crew",loc:"Pantheerankavu"},{name:"York Fitness",loc:"Thondayad"},
+  {name:"Clan The Future",loc:"Nellicode"},{name:"RUH Fitness",loc:"Kacherikunnu"},
+  {name:"Eco Fitness",loc:"Pantheerankavu"},{name:"44 Gym & Fitness Club",loc:"Pantheerankavu"},
+  {name:"Unique Fit",loc:"Kunnathupalam"},{name:"Sports Life Fitness",loc:"Mankavu"},
+  {name:"Ghora Combat",loc:"Kannanchira"},{name:"Martial Fit Club",loc:"Pantheerankavu"},
+  {name:"NOX Fight Club",loc:"Cyberpark"},{name:"4 In Fitness",loc:"Malaparamba"},
+  {name:"Ultimate Gym",loc:"Kakkodi"},{name:"Aventus Health & Fitness",loc:"Kakkodi"},
+  {name:"Liger Fitness",loc:"Kakkodi"},{name:"Cosmos Sports City",loc:"Malaparamba"},
+  {name:"Corazon Sports Performance",loc:"Kakkodi"},{name:"KK's Iron Garage",loc:"Parammal"},
+  {name:"Rashmi Gym",loc:"Kakkodi"},{name:"Aryans Academy Boxing",loc:"Kakkodi"},
+  {name:"Cuju Sports",loc:"Malaparamba"},{name:"Your Fitness Club",loc:"Kakkodi"},
+  {name:"Universal Fitness Arena",loc:"Koyilandy"},{name:"Alpha Fitness Zone",loc:"Atholi"},
+  {name:"Power House Fitness",loc:"Atholi"},{name:"Best Life Fitness",loc:"Atholi"},
+  {name:"Extreme Fitness",loc:"Atholi"},{name:"Best Life Gym",loc:"Koyilandy"},
+  {name:"Artery Fitness",loc:"Atholi"},{name:"Fitzone Gym",loc:"Kappad"},
+  {name:"Oxygen Bodyfitness",loc:"Koyilandy"},{name:"Cult Fitness",loc:"Kokkallur"},
+  {name:"Rock Fitness",loc:"Ulliyeri"},{name:"Rock Fitness",loc:"Modakkallur"},
+  {name:"Be Shine Fitness",loc:"Atholi"},{name:"Performitz Fitness",loc:"Atholi"},
+  {name:"Force Fitness Gym",loc:"Ulliyeri"},{name:"Energy Fitness Centre",loc:"Atholi"},
+  {name:"New Wings Health Club",loc:"Atholi"},{name:"Team All 4 One",loc:"Atholi"},
+  {name:"FitPro Gym & Crossfit",loc:"Atholi"},{name:"Variety Gym",loc:"Atholi"},
+  {name:"Creative Health & Fitness",loc:"Kunduparamba"},{name:"Unique Fitness Arena",loc:"Atholi"},
+  {name:"Masslife Fitness Club",loc:"Arikkulam"},{name:"ActiveOne Fitness",loc:"Thamarassery"},
+  {name:"Prime Fit",loc:"Koduvally"},{name:"YBE Fitness Studio",loc:"Koduvally"},
+  {name:"Fitshark",loc:"Koduvally"},{name:"Fitness Palace",loc:"Elettil"},
+  {name:"Muscle & Fitness",loc:"Koduvally"},{name:"Fitzone Fitness",loc:"Omassery"},
+  {name:"Crozfit Fitness Studio",loc:"Koduvally"},{name:"MFITT",loc:"Koduvally"},
+  {name:"G4 Fitness Centre",loc:"Koduvally"},{name:"Stallian Gym & Crossfit",loc:"Koduvally"},
+  {name:"Gain Fitness Lifestyle",loc:"Thamarassery"},{name:"Peter's Gym",loc:"Kodenchery"},
+  {name:"Mens Style Fitness",loc:"Mukkam"},{name:"Fit Strong Fitness",loc:"NITC"},
+  {name:"Panther Fitness",loc:"Koduvally"},{name:"HM Fitness Club",loc:"MavoorRoad"},
+  {name:"M Life Fitness",loc:"Kunnamangalam"},{name:"World Care Fitness",loc:"Kunnamangalam"},
+  {name:"AKP Health Club",loc:"Kunnamangalam"},{name:"New Power Life",loc:"Mavoor"},
+  {name:"Gym World",loc:"Kunnamangalam"},{name:"F8 Ladies Gym",loc:"Kunnamangalam"},
+  {name:"Bodybuilders Gym",loc:"Oorkadavu"}
+].map((g, i) => ({...g, id: i + 1}));
 
-const StorageService = {
-  _data: null,
-  _dirty: false,
-  _online: navigator.onLine,
-  _syncTimer: null,
+/* ═══════════════════════════════════════
+   CONFIG (browser localStorage — credentials only)
+═══════════════════════════════════════ */
+const CFG_KEY = 'cgf_config';
 
-  async loadData() {
+function getConfig() {
+  try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch(e) { return {}; }
+}
+
+function saveConfig() {
+  const key = document.getElementById('cfgApiKey').value.trim();
+  const bin = document.getElementById('cfgBinId').value.trim();
+  const status = document.getElementById('configStatus');
+  if (!key || !bin) {
+    status.className = 'config-status err';
+    status.textContent = 'Both fields are required.';
+    return;
+  }
+  localStorage.setItem(CFG_KEY, JSON.stringify({key, bin}));
+  status.className = 'config-status ok';
+  status.textContent = 'Saved. Testing connection…';
+  testAndInit(key, bin);
+}
+
+/* ═══════════════════════════════════════
+   JSONBIN API
+═══════════════════════════════════════ */
+let CACHE = null;
+
+function binURL(bin) {
+  return `https://api.jsonbin.io/v3/b/${bin}`;
+}
+
+async function fetchGyms(key, bin) {
+  setLoading(true);
+  const r = await fetch(binURL(bin) + '/latest', {
+    headers: { 'X-Master-Key': key }
+  });
+  setLoading(false);
+  if (!r.ok) throw new Error('Fetch failed: ' + r.status);
+  const data = await r.json();
+  // JSONBin v3 always returns { record: <your data>, metadata: {...} }
+  const record = data.record !== undefined ? data.record : data;
+  if (Array.isArray(record)) return record;
+  if (record && Array.isArray(record.gyms)) return record.gyms;
+  return [];
+}
+
+async function pushGyms(gyms) {
+  const cfg = getConfig();
+  if (!cfg.key || !cfg.bin) { saveLocal(gyms); return; }
+  setLoading(true);
+  await fetch(binURL(cfg.bin), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Master-Key': cfg.key },
+    body: JSON.stringify({ gyms })
+  });
+  setLoading(false);
+  CACHE = gyms;
+}
+
+function saveLocal(gyms) {
+  localStorage.setItem('cgf_gyms_local', JSON.stringify(gyms));
+  CACHE = gyms;
+}
+
+function loadLocal() {
+  try { return JSON.parse(localStorage.getItem('cgf_gyms_local')) || DEFAULT_GYMS; } catch(e) { return DEFAULT_GYMS; }
+}
+
+async function testAndInit(key, bin) {
+  const status = document.getElementById('configStatus');
+  try {
+    const gyms = await fetchGyms(key, bin);
+    CACHE = gyms.length ? gyms : DEFAULT_GYMS;
+    if (!gyms.length) await pushGyms(DEFAULT_GYMS);
+    status.className = 'config-status ok';
+    status.textContent = 'Connected. ' + CACHE.length + ' gyms loaded from cloud.';
+    updateConnectedUI(true);
+    renderGyms();
+    renderSettings();
+  } catch(e) {
+    status.className = 'config-status err';
+    status.textContent = 'Could not connect. Check your API key and Bin ID.';
+  }
+}
+
+function updateConnectedUI(connected) {
+  document.getElementById('setupBanner').style.display = connected ? 'none' : 'block';
+  document.getElementById('connectedBadge').style.display = connected ? 'block' : 'none';
+}
+
+async function getGyms() {
+  if (CACHE) return CACHE;
+  const cfg = getConfig();
+  if (cfg.key && cfg.bin) {
     try {
-      const res = await fetch(JSONBIN_URL + '/latest', {
-        headers: {'X-Master-Key': JSONBIN_KEY, 'X-Bin-Meta': 'false'}
-      });
-      if (!res.ok) throw new Error('Fetch failed');
-      const json = await res.json();
-      this._data = json;
-      localStorage.setItem('lewinos_cache', JSON.stringify(json));
-      return json;
-    } catch(e) {
-      const cached = localStorage.getItem('lewinos_cache');
-      if (cached) { this._data = JSON.parse(cached); return this._data; }
-      this._data = this._defaultData();
-      return this._data;
-    }
-  },
-
-  async saveData(path, value) {
-    if (!this._data) await this.loadData();
-    this._setNested(this._data, path, value);
-    this._data.meta = this._data.meta || {};
-    this._data.meta.lastSync = new Date().toISOString();
-    localStorage.setItem('lewinos_cache', JSON.stringify(this._data));
-    this._dirty = true;
-    if (this._syncTimer) clearTimeout(this._syncTimer);
-    this._syncTimer = setTimeout(() => this.syncData(), 1500);
-    return true;
-  },
-
-  async syncData() {
-    if (!this._dirty || !this._data) return;
-    try {
-      const res = await fetch(JSONBIN_URL, {
-        method: 'PUT',
-        headers: {'Content-Type':'application/json','X-Master-Key': JSONBIN_KEY},
-        body: JSON.stringify(this._data)
-      });
-      if (res.ok) { this._dirty = false; showToast('Synced to cloud', 'success'); }
-    } catch(e) {
-      showToast('Offline — saved locally', 'error');
-    }
-  },
-
-  getData(path) {
-    if (!this._data) return null;
-    return path ? this._getNested(this._data, path) : this._data;
-  },
-
-  _getNested(obj, path) {
-    return path.split('.').reduce((o, k) => o && o[k] !== undefined ? o[k] : null, obj);
-  },
-
-  _setNested(obj, path, value) {
-    const keys = path.split('.');
-    let cur = obj;
-    for (let i = 0; i < keys.length - 1; i++) {
-      if (!cur[keys[i]] || typeof cur[keys[i]] !== 'object') cur[keys[i]] = {};
-      cur = cur[keys[i]];
-    }
-    cur[keys[keys.length-1]] = value;
-  },
-
-  _defaultData() {
-    return {
-      meta:{version:'1.0.0',appName:'LewinOS',lastSync:null,createdAt:new Date().toISOString()},
-      user:{username:'lewin',passwordHash:'',rememberMe:false,preferences:{theme:'dark',dashboardLayout:'grid'}},
-      diary:{brain:{captures:[],tags:[],categories:['Business Ideas','Content Ideas','Trading Thoughts','Random Notes']},planner:{tasks:[]},goals:{longTerm:[],shortTerm:[],milestones:[]},journal:{entries:[]},notesVault:{notes:[],folders:[]}},
-      disciplScreens:{screens:[],leads:[],locker:{notes:[],research:[],businessIdeas:[]},planningBoard:{tasks:[],opportunities:[],followUps:[]}},
-      futureModules:{}
-    };
+      CACHE = await fetchGyms(cfg.key, cfg.bin);
+      return CACHE;
+    } catch(e) {}
   }
-};
-
-const ModuleRegistry = {
-  _modules: {},
-  register(mod) { this._modules[mod.id] = mod; },
-  getAll() { return Object.values(this._modules); },
-  get(id) { return this._modules[id]; }
-};
-
-let appState = {
-  loggedIn: false,
-  currentModule: 'dashboard',
-  currentSubModule: null,
-  data: null,
-  modalOpen: false
-};
-
-function showToast(msg, type='') {
-  const t = document.getElementById('toast');
-  const item = document.createElement('div');
-  item.className = `toast-item ${type}`;
-  item.textContent = (type==='success'?'✓ ':type==='error'?'⚠ ':'') + msg;
-  t.appendChild(item);
-  setTimeout(() => item.remove(), 3000);
+  CACHE = loadLocal();
+  return CACHE;
 }
 
-function formatDate(d) {
-  if (!d) return '';
-  return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+/* ═══════════════════════════════════════
+   UI HELPERS
+═══════════════════════════════════════ */
+let currentView = 'grid';
+let activeLocality = 'All';
+
+function setLoading(on) {
+  document.getElementById('loadingBar').style.width = on ? '70%' : '100%';
+  if (!on) setTimeout(() => { document.getElementById('loadingBar').style.width = '0'; }, 300);
 }
 
-function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
-
-function checkLogin() {
-  const stored = localStorage.getItem('lewinos_auth');
-  if (stored) { const a = JSON.parse(stored); if (a.loggedIn) { appState.loggedIn = true; return true; } }
-  return false;
+function initLocSuggestions(gyms) {
+  const dl = document.getElementById('locSuggestions');
+  const locs = [...new Set(gyms.map(g => g.loc).sort())];
+  dl.innerHTML = locs.map(l => `<option value="${l}">`).join('');
 }
 
-function renderLogin() {
-  document.getElementById('app').innerHTML = `
-  <div id="login-screen">
-    <div class="login-box">
-      <div class="login-logo">Lewin<span>OS</span></div>
-      <div class="login-sub">PERSONAL OPERATING SYSTEM</div>
-      <div class="login-error" id="login-err">Invalid credentials</div>
-      <label class="login-label">Username</label>
-      <input class="login-input" id="l-user" type="text" placeholder="username" autocomplete="username">
-      <label class="login-label">Password</label>
-      <input class="login-input" id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password">
-      <label class="login-check"><input type="checkbox" id="l-rem"> Remember me</label>
-      <button class="login-btn" onclick="doLogin()">BOOT SYSTEM</button>
-    </div>
-  </div>`;
-  document.getElementById('l-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+function initials(name) {
+  return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
 }
 
-function doLogin() {
-  const u = document.getElementById('l-user').value.trim().toLowerCase();
-  const p = document.getElementById('l-pass').value;
-  const rem = document.getElementById('l-rem').checked;
-  if (u === 'lewin' && p === 'lewin2025') {
-    appState.loggedIn = true;
-    if (rem) localStorage.setItem('lewinos_auth', JSON.stringify({loggedIn:true}));
-    initApp();
-  } else {
-    document.getElementById('login-err').style.display = 'block';
-  }
-}
+/* ═══════════════════════════════════════
+   RENDER FINDER
+═══════════════════════════════════════ */
+async function renderGyms() {
+  const gyms = await getGyms();
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const sort  = document.getElementById('sortSelect').value;
 
-function doLogout() {
-  localStorage.removeItem('lewinos_auth');
-  appState.loggedIn = false;
-  renderLogin();
-}
+  let filtered = [...gyms];
+  if (activeLocality !== 'All') filtered = filtered.filter(g => g.loc === activeLocality);
+  if (query) filtered = filtered.filter(g =>
+    g.name.toLowerCase().includes(query) || g.loc.toLowerCase().includes(query));
 
-ModuleRegistry.register({
-  id: 'diary', name: 'Diary', icon: '📓',
-  desc: 'Brain, Planner, Goals, Journal & Notes',
-  accentColor: '#00c8ff', accentDim: '#002a38',
-  subModules: ['brain','planner','goals','journal','notes'],
-  getStats(data) {
-    const d = data?.diary || {};
-    const tasks = (d.planner?.tasks||[]).filter(t=>!t.done).length;
-    const ideas = (d.brain?.captures||[]).length;
-    return `<span>${tasks}</span> tasks · <span>${ideas}</span> ideas`;
-  }
-});
-
-ModuleRegistry.register({
-  id: 'discipl', name: 'Discipl Screens', icon: '📺',
-  desc: 'Leads, Screens, Locker & Planning',
-  accentColor: '#00e5a0', accentDim: '#00251a',
-  subModules: ['leads','screens','locker','planning'],
-  getStats(data) {
-    const d = data?.disciplScreens || {};
-    const screens = (d.screens||[]).filter(s=>s.status==='active').length;
-    const leads = (d.leads||[]).filter(l=>l.stage!=='rejected'&&l.stage!=='closed').length;
-    return `<span>${screens}</span> active · <span>${leads}</span> leads`;
-  }
-});
-
-ModuleRegistry.register({
-  id: 'finance', name: 'Finance', icon: '💹',
-  desc: 'Redirects to Finance App',
-  accentColor: '#a78bfa', accentDim: '#1a1230',
-  isExternal: true, externalUrl: 'https://lewinfin.vercel.app',
-  getStats() { return 'External app'; }
-});
-
-async function initApp() {
-  document.getElementById('app').innerHTML = `
-  <div id="offline-banner">⚠ You are offline. Changes saved locally.</div>
-  <div id="topbar">
-    <div class="topbar-left">
-      <div class="logo" onclick="navigate('dashboard')">Lewin<span>OS</span></div>
-      <div class="topbar-status"><div class="status-dot" id="sync-dot"></div><span id="sync-status">Connecting...</span></div>
-    </div>
-    <div class="topbar-right">
-      <button class="sync-btn" onclick="forceSync()">↺ Sync</button>
-      <button class="logout-btn" onclick="doLogout()">Logout</button>
-    </div>
-  </div>
-  <div id="main">
-    <div id="sidebar">${renderSidebar()}</div>
-    <div id="content"></div>
-  </div>`;
-
-  window.addEventListener('offline', () => {
-    document.getElementById('offline-banner').style.display = 'flex';
-    document.getElementById('sync-dot').style.background = '#ffb800';
-    document.getElementById('sync-status').textContent = 'Offline';
-  });
-  window.addEventListener('online', () => {
-    document.getElementById('offline-banner').style.display = 'none';
-    document.getElementById('sync-dot').style.background = '#00e5a0';
-    document.getElementById('sync-status').textContent = 'Online';
-    StorageService.syncData();
+  filtered.sort((a, b) => {
+    if (sort === 'name-asc')  return a.name.localeCompare(b.name);
+    if (sort === 'name-desc') return b.name.localeCompare(a.name);
+    if (sort === 'loc-asc')   return a.loc.localeCompare(b.loc) || a.name.localeCompare(b.name);
+    if (sort === 'loc-desc')  return b.loc.localeCompare(a.loc) || a.name.localeCompare(b.name);
+    return 0;
   });
 
-  showToast('Loading data...','');
-  appState.data = await StorageService.loadData();
-  document.getElementById('sync-dot').style.background = '#00e5a0';
-  document.getElementById('sync-status').textContent = 'Synced';
-  navigate('dashboard');
-}
+  const locs = new Set(filtered.map(g => g.loc));
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-chip"><strong>${filtered.length}</strong> gym${filtered.length !== 1 ? 's' : ''} shown</div>
+    <div class="stat-chip"><strong>${gyms.length}</strong> total</div>
+    <div class="stat-chip"><strong>${locs.size}</strong> localit${locs.size !== 1 ? 'ies' : 'y'}</div>
+  `;
 
-function renderSidebar() {
-  const mods = ModuleRegistry.getAll();
-  let html = `<div class="nav-section">
-    <span class="nav-section-label">System</span>
-    <div class="nav-item ${appState.currentModule==='dashboard'?'active':''}" onclick="navigate('dashboard')">
-      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      Dashboard
-    </div>
-  </div>
-  <div class="nav-section"><span class="nav-section-label">Modules</span>`;
-  mods.forEach(m => {
-    html += `<div class="nav-item ${appState.currentModule===m.id?'active':''}" onclick="navigate('${m.id}')">
-      <span style="font-size:14px">${m.icon}</span>${m.name}
+  const allLocs = ['All', ...new Set(gyms.map(g => g.loc).sort())];
+  document.getElementById('localityPills').innerHTML = allLocs.map(l =>
+    `<button class="loc-pill ${l === activeLocality ? 'active' : ''}" onclick="filterLocality('${l}')">${l}</button>`
+  ).join('');
+
+  const container = document.getElementById('gymContainer');
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state">
+      <p style="margin-bottom:8px; font-size:22px; color:var(--border-strong);">—</p>
+      <p>No gyms found</p>
+      <small>Try a different search or locality</small>
     </div>`;
-    if (appState.currentModule === m.id && m.subModules) {
-      m.subModules.forEach(sub => {
-        const names = {brain:'🧠 Brain',planner:'📋 Planner',goals:'🎯 Goals',journal:'✍ Journal',notes:'📁 Notes',leads:'👥 Leads',screens:'📺 Screens',locker:'🔒 Locker',planning:'🗓 Planning'};
-        html += `<div class="nav-item ${appState.currentSubModule===sub?'active':''}" style="padding-left:36px;font-size:11px" onclick="navigate('${m.id}','${sub}')">
-          ${names[sub]||sub}
-        </div>`;
-      });
-    }
-  });
-  html += '</div>';
-  return html;
-}
-
-function updateSidebar() { document.getElementById('sidebar').innerHTML = renderSidebar(); }
-
-function navigate(moduleId, subModule=null) {
-  if (moduleId === 'finance') { window.open('https://lewinfin.vercel.app','_blank'); return; }
-  appState.currentModule = moduleId;
-  appState.currentSubModule = subModule || (moduleId !== 'dashboard' ? ModuleRegistry.get(moduleId)?.subModules?.[0] : null);
-  updateSidebar();
-  renderContent();
-}
-
-async function forceSync() {
-  appState.data = await StorageService.loadData();
-  StorageService._dirty = true;
-  await StorageService.syncData();
-  renderContent();
-  showToast('Synced!','success');
-}
-
-function renderContent() {
-  const c = document.getElementById('content');
-  const m = appState.currentModule;
-  if (m === 'dashboard') { c.innerHTML = renderDashboard(); return; }
-  const mod = ModuleRegistry.get(m);
-  if (!mod) return;
-  const sub = appState.currentSubModule || mod.subModules?.[0];
-  if (m === 'diary') c.innerHTML = renderDiary(sub);
-  else if (m === 'discipl') c.innerHTML = renderDisciples(sub);
-}
-
-function renderDashboard() {
-  const data = appState.data || {};
-  const mods = ModuleRegistry.getAll();
-  const tasks = (data.diary?.planner?.tasks||[]).filter(t=>!t.done).slice(0,5);
-  const captures = (data.diary?.brain?.captures||[]).slice(0,4);
-  const now = new Date();
-  const dateStr = now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  let modsHtml = mods.map(m => `
-    <div class="module-card" style="--card-accent:${m.accentColor};--card-accent-dim:${m.accentDim}" onclick="navigate('${m.id}')">
-      <div class="module-card-icon">${m.icon}</div>
-      <div class="module-card-name">${m.name}</div>
-      <div class="module-card-desc">${m.desc}</div>
-      <div class="module-card-stats">${m.getStats(data)}</div>
-    </div>`).join('');
-  let tasksHtml = tasks.length ? tasks.map(t => `
-    <div class="list-item">
-      <div class="checkbox ${t.done?'checked':''}" onclick="toggleTask('${t.id}')"></div>
-      <div class="list-item-content">
-        <div class="list-item-title">${t.text}</div>
-        <div style="display:flex;gap:6px;margin-top:4px;align-items:center">
-          ${t.priority?`<span class="priority ${t.priority}">${t.priority}</span>`:''}
-          ${t.due?`<span style="font-size:11px;color:var(--text3)">${formatDate(t.due)}</span>`:''}
-        </div>
-      </div>
-    </div>`).join('') : '<div class="empty-state"><div class="empty-state-icon">✓</div><p>No pending tasks</p></div>';
-  let ideasHtml = captures.length ? captures.map(c => `
-    <div class="list-item">
-      <div class="list-item-content">
-        <div class="list-item-title">${c.text}</div>
-        <div class="list-item-sub">${c.category||'Note'} · ${formatDate(c.createdAt)}</div>
-      </div>
-    </div>`).join('') : '<div class="empty-state"><div class="empty-state-icon">💡</div><p>No ideas captured yet</p></div>';
-  return `
-    <div class="page-header">
-      <div class="page-title">Good ${now.getHours()<12?'Morning':now.getHours()<18?'Afternoon':'Evening'}, Lewin</div>
-      <div class="page-sub">${dateStr}</div>
-    </div>
-    <div class="qc-bar">
-      <span class="qc-label">QUICK CAPTURE</span>
-      <input class="qc-input" id="qc-input" type="text" placeholder="Capture a thought, idea or task...">
-      <select id="qc-cat" class="select" style="width:130px">
-        <option value="Random Notes">Random Notes</option>
-        <option value="Business Ideas">Business Ideas</option>
-        <option value="Content Ideas">Content Ideas</option>
-        <option value="Trading Thoughts">Trading Thoughts</option>
-        <option value="Task">Task</option>
-      </select>
-      <button class="btn" onclick="quickCapture()">+ CAPTURE</button>
-    </div>
-    <div class="grid-3" style="margin-bottom:24px">${modsHtml}</div>
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-title">TODAY'S TASKS</div>
-        ${tasksHtml}
-        <button class="btn-ghost" style="margin-top:12px;width:100%" onclick="navigate('diary','planner')">View All Tasks →</button>
-      </div>
-      <div class="card">
-        <div class="card-title">RECENT CAPTURES</div>
-        ${ideasHtml}
-        <button class="btn-ghost" style="margin-top:12px;width:100%" onclick="navigate('diary','brain')">Open Brain →</button>
-      </div>
-    </div>`;
-}
-
-async function quickCapture() {
-  const input = document.getElementById('qc-input');
-  const cat = document.getElementById('qc-cat');
-  const text = input.value.trim();
-  if (!text) return;
-  const d = appState.data || {};
-  if (!d.diary) d.diary = StorageService._defaultData().diary;
-  if (cat.value === 'Task') {
-    const tasks = d.diary.planner.tasks || [];
-    tasks.unshift({id:uid(),text,done:false,priority:'med',createdAt:new Date().toISOString()});
-    await StorageService.saveData('diary.planner.tasks', tasks);
-  } else {
-    const captures = d.diary.brain.captures || [];
-    captures.unshift({id:uid(),text,category:cat.value,tags:[],createdAt:new Date().toISOString()});
-    await StorageService.saveData('diary.brain.captures', captures);
+    return;
   }
-  appState.data = StorageService.getData();
-  input.value = '';
-  renderContent();
-  showToast('Captured!','success');
-}
 
-async function toggleTask(id) {
-  const tasks = appState.data.diary.planner.tasks;
-  const t = tasks.find(x=>x.id===id);
-  if (t) { t.done = !t.done; await StorageService.saveData('diary.planner.tasks', tasks); appState.data = StorageService.getData(); renderContent(); }
-}
-
-function renderDiary(sub) {
-  const fns = {brain:renderBrain,planner:renderPlanner,goals:renderGoals,journal:renderJournal,notes:renderNotes};
-  const fn = fns[sub] || renderBrain;
-  return `
-    <div class="page-header">
-      <div class="page-title">📓 Diary</div>
-      <div class="page-sub">Brain · Planner · Goals · Journal · Notes</div>
-    </div>
-    <div class="tabs">
-      ${['brain','planner','goals','journal','notes'].map(s=>`<div class="tab ${sub===s?'active':''}" onclick="navigate('diary','${s}')">${{brain:'🧠 Brain',planner:'📋 Planner',goals:'🎯 Goals',journal:'✍ Journal',notes:'📁 Notes'}[s]}</div>`).join('')}
-    </div>
-    ${fn()}`;
-}
-
-function renderBrain() {
-  const captures = (appState.data?.diary?.brain?.captures)||[];
-  const cats = (appState.data?.diary?.brain?.categories)||[];
-  let html = `
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-title">QUICK CAPTURE</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <input class="input" id="b-text" placeholder="Capture anything..." style="flex:1;min-width:200px">
-        <select class="select" id="b-cat" style="width:150px">${cats.map(c=>`<option>${c}</option>`).join('')}</select>
-        <input class="input" id="b-tags" placeholder="tags (comma sep)" style="width:150px">
-        <button class="btn" onclick="addCapture()">+ ADD</button>
-      </div>
-    </div>
-    <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" id="b-search" placeholder="Search ideas..." oninput="filterCaptures()"></div>
-    <div id="captures-list">`;
-  if (!captures.length) {
-    html += '<div class="empty-state"><div class="empty-state-icon">🧠</div><p>Your second brain is empty.<br>Start capturing ideas!</p></div>';
+  if (currentView === 'grid') {
+    container.innerHTML = `<div class="gym-grid">${filtered.map(g => `
+      <div class="gym-card">
+        <div class="gym-card-initial">${initials(g.name)}</div>
+        <div class="gym-card-name">${g.name}</div>
+        <div class="gym-card-loc">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          ${g.loc}
+        </div>
+      </div>`).join('')}</div>`;
   } else {
-    html += captures.map(c => `
-      <div class="card-sm list-item" style="margin-bottom:8px;padding:14px 16px" id="cap-${c.id}">
-        <div style="flex:1">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-            <span class="tag accent">${c.category||'Note'}</span>
-            ${(c.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}
-          </div>
-          <div style="font-size:13px;color:var(--text);line-height:1.5">${c.text}</div>
-          <div style="font-size:11px;color:var(--text3);margin-top:6px">${formatDate(c.createdAt)}</div>
-        </div>
-        <button class="btn-danger" onclick="deleteCapture('${c.id}')">✕</button>
-      </div>`).join('');
-  }
-  html += '</div>';
-  return html;
-}
-
-async function addCapture() {
-  const text = document.getElementById('b-text').value.trim();
-  if (!text) return;
-  const cat = document.getElementById('b-cat').value;
-  const tags = document.getElementById('b-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
-  const captures = appState.data.diary.brain.captures || [];
-  captures.unshift({id:uid(),text,category:cat,tags,createdAt:new Date().toISOString()});
-  await StorageService.saveData('diary.brain.captures', captures);
-  appState.data = StorageService.getData();
-  navigate('diary','brain');
-  showToast('Idea captured!','success');
-}
-
-async function deleteCapture(id) {
-  const captures = appState.data.diary.brain.captures.filter(c=>c.id!==id);
-  await StorageService.saveData('diary.brain.captures', captures);
-  appState.data = StorageService.getData();
-  navigate('diary','brain');
-  showToast('Deleted','');
-}
-
-function filterCaptures() {
-  const q = document.getElementById('b-search').value.toLowerCase();
-  document.querySelectorAll('[id^="cap-"]').forEach(el => { el.style.display = el.textContent.toLowerCase().includes(q)?'':'none'; });
-}
-
-function renderPlanner() {
-  const tasks = (appState.data?.diary?.planner?.tasks)||[];
-  return `
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-title">ADD TASK</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <input class="input" id="t-text" placeholder="Task description..." style="flex:1;min-width:200px">
-        <select class="select" id="t-pri" style="width:110px">
-          <option value="high">High</option>
-          <option value="med" selected>Medium</option>
-          <option value="low">Low</option>
-        </select>
-        <input class="input" id="t-due" type="date" style="width:150px">
-        <button class="btn" onclick="addTask()">+ ADD</button>
+    container.innerHTML = `
+      <div class="gym-list-header">
+        <div>Gym name</div><div>Locality</div><div class="col-num">#</div>
       </div>
-    </div>
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-title">PENDING <span style="color:var(--text3);font-size:11px">(${tasks.filter(t=>!t.done).length})</span></div>
-        ${tasks.filter(t=>!t.done).length ? tasks.filter(t=>!t.done).map(t=>`
-          <div class="list-item">
-            <div class="checkbox" onclick="toggleTaskPage('${t.id}')"></div>
-            <div class="list-item-content">
-              <div class="list-item-title">${t.text}</div>
-              <div style="display:flex;gap:6px;margin-top:4px;align-items:center">
-                <span class="priority ${t.priority}">${t.priority}</span>
-                ${t.due?`<span style="font-size:11px;color:var(--text3)">${formatDate(t.due)}</span>`:''}
-              </div>
-            </div>
-            <button class="btn-danger" onclick="deleteTask('${t.id}')">✕</button>
-          </div>`).join('') : '<div class="empty-state"><div class="empty-state-icon">✓</div><p>All done!</p></div>'}
-      </div>
-      <div class="card">
-        <div class="card-title">COMPLETED <span style="color:var(--text3);font-size:11px">(${tasks.filter(t=>t.done).length})</span></div>
-        ${tasks.filter(t=>t.done).map(t=>`
-          <div class="list-item" style="opacity:0.5">
-            <div class="checkbox checked" onclick="toggleTaskPage('${t.id}')"></div>
-            <div class="list-item-content"><div class="list-item-title" style="text-decoration:line-through">${t.text}</div></div>
-            <button class="btn-danger" onclick="deleteTask('${t.id}')">✕</button>
-          </div>`).join('') || '<div class="empty-state"><p>No completed tasks</p></div>'}
-      </div>
-    </div>`;
-}
-
-async function addTask() {
-  const text = document.getElementById('t-text').value.trim();
-  if (!text) return;
-  const tasks = appState.data.diary.planner.tasks || [];
-  tasks.unshift({id:uid(),text,done:false,priority:document.getElementById('t-pri').value,due:document.getElementById('t-due').value||null,createdAt:new Date().toISOString()});
-  await StorageService.saveData('diary.planner.tasks', tasks);
-  appState.data = StorageService.getData();
-  navigate('diary','planner');
-  showToast('Task added!','success');
-}
-
-async function toggleTaskPage(id) {
-  const tasks = appState.data.diary.planner.tasks;
-  const t = tasks.find(x=>x.id===id);
-  if (t) { t.done=!t.done; await StorageService.saveData('diary.planner.tasks',tasks); appState.data=StorageService.getData(); navigate('diary','planner'); }
-}
-
-async function deleteTask(id) {
-  const tasks = appState.data.diary.planner.tasks.filter(t=>t.id!==id);
-  await StorageService.saveData('diary.planner.tasks', tasks);
-  appState.data = StorageService.getData();
-  navigate('diary','planner');
-  showToast('Deleted','');
-}
-
-function renderGoals() {
-  const goals = appState.data?.diary?.goals || {};
-  const lt = goals.longTerm || [];
-  const st = goals.shortTerm || [];
-  return `
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-title">ADD GOAL</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <input class="input" id="g-text" placeholder="Goal description..." style="flex:1;min-width:200px">
-        <select class="select" id="g-type" style="width:140px">
-          <option value="longTerm">Long-Term</option>
-          <option value="shortTerm">Short-Term</option>
-        </select>
-        <input class="input" id="g-cat" placeholder="Category" style="width:130px">
-        <button class="btn" onclick="addGoal()">+ ADD</button>
-      </div>
-    </div>
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-title">LONG-TERM GOALS</div>
-        ${lt.length ? lt.map(g=>`
-          <div class="list-item">
-            <div style="flex:1">
-              <div class="list-item-title">${g.text}</div>
-              <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center">
-                <span class="tag">${g.category||'General'}</span>
-                <span style="font-size:11px;color:var(--text3)">${g.progress||0}%</span>
-              </div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${g.progress||0}%"></div></div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:4px;margin-left:12px">
-              <button class="btn-ghost" onclick="updateGoalProgress('longTerm','${g.id}')">%</button>
-              <button class="btn-danger" onclick="deleteGoal('longTerm','${g.id}')">✕</button>
-            </div>
-          </div>`).join('') : '<div class="empty-state"><p>No long-term goals yet</p></div>'}
-      </div>
-      <div class="card">
-        <div class="card-title">SHORT-TERM GOALS</div>
-        ${st.length ? st.map(g=>`
-          <div class="list-item">
-            <div style="flex:1">
-              <div class="list-item-title">${g.text}</div>
-              <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center">
-                <span class="tag">${g.category||'General'}</span>
-                <span style="font-size:11px;color:var(--text3)">${g.progress||0}%</span>
-              </div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${g.progress||0}%;background:var(--green)"></div></div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:4px;margin-left:12px">
-              <button class="btn-ghost" onclick="updateGoalProgress('shortTerm','${g.id}')">%</button>
-              <button class="btn-danger" onclick="deleteGoal('shortTerm','${g.id}')">✕</button>
-            </div>
-          </div>`).join('') : '<div class="empty-state"><p>No short-term goals yet</p></div>'}
-      </div>
-    </div>`;
-}
-
-async function addGoal() {
-  const text = document.getElementById('g-text').value.trim();
-  if (!text) return;
-  const type = document.getElementById('g-type').value;
-  const cat = document.getElementById('g-cat').value.trim() || 'General';
-  const goals = appState.data.diary.goals;
-  goals[type] = goals[type] || [];
-  goals[type].push({id:uid(),text,category:cat,progress:0,createdAt:new Date().toISOString()});
-  await StorageService.saveData('diary.goals', goals);
-  appState.data = StorageService.getData();
-  navigate('diary','goals');
-  showToast('Goal added!','success');
-}
-
-async function deleteGoal(type, id) {
-  const goals = appState.data.diary.goals;
-  goals[type] = goals[type].filter(g=>g.id!==id);
-  await StorageService.saveData('diary.goals', goals);
-  appState.data = StorageService.getData();
-  navigate('diary','goals');
-}
-
-async function updateGoalProgress(type, id) {
-  const p = prompt('Progress (0-100):');
-  const val = parseInt(p);
-  if (isNaN(val)) return;
-  const goals = appState.data.diary.goals;
-  const g = goals[type].find(x=>x.id===id);
-  if (g) { g.progress=Math.min(100,Math.max(0,val)); await StorageService.saveData('diary.goals',goals); appState.data=StorageService.getData(); navigate('diary','goals'); }
-}
-
-function renderJournal() {
-  const entries = (appState.data?.diary?.journal?.entries)||[];
-  const today = new Date().toISOString().split('T')[0];
-  return `
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-title">NEW ENTRY</div>
-      <div class="field"><label>Date</label><input class="input" id="j-date" type="date" value="${today}" style="width:200px"></div>
-      <div class="field"><label>Entry</label><textarea class="textarea" id="j-text" placeholder="What's on your mind..." style="min-height:120px"></textarea></div>
-      <button class="btn" onclick="addJournalEntry()">+ SAVE ENTRY</button>
-    </div>
-    <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" id="j-search" placeholder="Search journal..." oninput="filterJournal()"></div>
-    <div id="journal-list">
-    ${entries.length ? entries.map(e=>`
-      <div class="card-sm" style="margin-bottom:10px" id="j-${e.id}">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <span style="font-size:12px;color:var(--accent);font-family:'Syne',sans-serif;font-weight:600">${formatDate(e.date||e.createdAt)}</span>
-          <button class="btn-danger" onclick="deleteJournalEntry('${e.id}')">✕</button>
-        </div>
-        <div style="font-size:13px;color:var(--text2);line-height:1.7;white-space:pre-wrap">${e.text}</div>
-      </div>`).join('') : '<div class="empty-state"><div class="empty-state-icon">✍</div><p>No journal entries yet</p></div>'}
-    </div>`;
-}
-
-async function addJournalEntry() {
-  const text = document.getElementById('j-text').value.trim();
-  const date = document.getElementById('j-date').value;
-  if (!text) return;
-  const entries = appState.data.diary.journal.entries || [];
-  entries.unshift({id:uid(),text,date,createdAt:new Date().toISOString()});
-  await StorageService.saveData('diary.journal.entries', entries);
-  appState.data = StorageService.getData();
-  navigate('diary','journal');
-  showToast('Entry saved!','success');
-}
-
-async function deleteJournalEntry(id) {
-  const entries = appState.data.diary.journal.entries.filter(e=>e.id!==id);
-  await StorageService.saveData('diary.journal.entries', entries);
-  appState.data = StorageService.getData();
-  navigate('diary','journal');
-}
-
-function filterJournal() {
-  const q = document.getElementById('j-search').value.toLowerCase();
-  document.querySelectorAll('[id^="j-"]').forEach(el => { if(el.id==='j-search') return; el.style.display=el.textContent.toLowerCase().includes(q)?'':'none'; });
-}
-
-function renderNotes() {
-  const notes = (appState.data?.diary?.notesVault?.notes)||[];
-  const folders = (appState.data?.diary?.notesVault?.folders)||['General','Important','Research','Business'];
-  return `
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-title">NEW NOTE</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <input class="input" id="n-title" placeholder="Note title..." style="flex:1;min-width:200px">
-        <select class="select" id="n-folder" style="width:140px">${folders.map(f=>`<option>${f}</option>`).join('')}</select>
-      </div>
-      <textarea class="textarea" id="n-body" placeholder="Note content..." style="margin-top:10px;min-height:100px"></textarea>
-      <button class="btn" style="margin-top:10px" onclick="addNote()">+ SAVE NOTE</button>
-    </div>
-    <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" id="n-search" placeholder="Search notes..." oninput="filterNotes()"></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px" id="notes-grid">
-    ${notes.length ? notes.map(n=>`
-      <div class="card-sm" id="note-${n.id}">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
-          <div>
-            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">${n.title}</div>
-            <span class="tag">${n.folder||'General'}</span>
-          </div>
-          <button class="btn-danger" onclick="deleteNote('${n.id}')">✕</button>
-        </div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.6;max-height:80px;overflow:hidden">${n.body}</div>
-        <div style="font-size:11px;color:var(--text3);margin-top:8px">${formatDate(n.createdAt)}</div>
-      </div>`).join('') : '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">📁</div><p>Notes vault is empty</p></div>'}
-    </div>`;
-}
-
-async function addNote() {
-  const title = document.getElementById('n-title').value.trim();
-  const body = document.getElementById('n-body').value.trim();
-  if (!title) return;
-  const notes = appState.data.diary.notesVault.notes || [];
-  notes.unshift({id:uid(),title,body,folder:document.getElementById('n-folder').value,createdAt:new Date().toISOString()});
-  await StorageService.saveData('diary.notesVault.notes', notes);
-  appState.data = StorageService.getData();
-  navigate('diary','notes');
-  showToast('Note saved!','success');
-}
-
-async function deleteNote(id) {
-  const notes = appState.data.diary.notesVault.notes.filter(n=>n.id!==id);
-  await StorageService.saveData('diary.notesVault.notes', notes);
-  appState.data = StorageService.getData();
-  navigate('diary','notes');
-}
-
-function filterNotes() {
-  const q = document.getElementById('n-search').value.toLowerCase();
-  document.querySelectorAll('[id^="note-"]').forEach(el => { el.style.display=el.textContent.toLowerCase().includes(q)?'':'none'; });
-}
-
-function renderDisciples(sub) {
-  const fns = {leads:renderLeads,screens:renderScreens,locker:renderLocker,planning:renderPlanning};
-  const d = appState.data?.disciplScreens || {};
-  const screens = d.screens || [];
-  const leads = d.leads || [];
-  const active = screens.filter(s=>s.status==='active').length;
-  const planned = screens.filter(s=>s.status==='planned').length;
-  const newLeads = leads.filter(l=>l.stage==='new'||l.stage==='interested'||l.stage==='contacted').length;
-  return `
-    <div class="page-header">
-      <div class="page-title">📺 Discipl Screens</div>
-      <div class="page-sub">Leads · Screens · Locker · Planning</div>
-    </div>
-    <div class="grid-4" style="margin-bottom:24px">
-      <div class="metric"><div class="metric-label">Total Screens</div><div class="metric-value accent">${screens.length}</div></div>
-      <div class="metric"><div class="metric-label">Active Screens</div><div class="metric-value green">${active}</div></div>
-      <div class="metric"><div class="metric-label">Planned</div><div class="metric-value amber">${planned}</div></div>
-      <div class="metric"><div class="metric-label">Active Leads</div><div class="metric-value">${newLeads}</div></div>
-    </div>
-    <div class="tabs">
-      ${['leads','screens','locker','planning'].map(s=>`<div class="tab ${sub===s?'active':''}" onclick="navigate('discipl','${s}')">${{leads:'👥 Leads',screens:'📺 Screens',locker:'🔒 Locker',planning:'🗓 Planning'}[s]}</div>`).join('')}
-    </div>
-    ${(fns[sub]||renderLeads)()}`;
-}
-
-function renderLeads() {
-  const leads = (appState.data?.disciplScreens?.leads)||[];
-  const stages = ['new','contacted','interested','negotiating','closed','rejected'];
-  return `
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-title">ADD LEAD</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <input class="input" id="ld-name" placeholder="Contact name..." style="flex:1;min-width:160px">
-        <input class="input" id="ld-biz" placeholder="Business/Gym name..." style="flex:1;min-width:160px">
-        <input class="input" id="ld-phone" placeholder="Phone..." style="width:140px">
-        <input class="input" id="ld-email" placeholder="Email..." style="width:180px">
-        <select class="select" id="ld-stage" style="width:130px">${stages.map(s=>`<option value="${s}">${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('')}</select>
-        <button class="btn" onclick="addLead()">+ ADD</button>
-      </div>
-      <textarea class="textarea" id="ld-notes" placeholder="Notes..." style="margin-top:10px;min-height:60px"></textarea>
-    </div>
-    <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" id="ld-search" placeholder="Search leads..." oninput="filterLeads()"></div>
-    ${leads.length ? `
-    <div class="card" id="leads-table">
-      <table style="width:100%;border-collapse:collapse">
-        <thead><tr style="border-bottom:1px solid var(--border)">
-          <th style="text-align:left;padding:8px 12px;font-size:10px;color:var(--text3);letter-spacing:1px">NAME</th>
-          <th style="text-align:left;padding:8px 12px;font-size:10px;color:var(--text3);letter-spacing:1px">BUSINESS</th>
-          <th style="text-align:left;padding:8px 12px;font-size:10px;color:var(--text3);letter-spacing:1px">CONTACT</th>
-          <th style="text-align:left;padding:8px 12px;font-size:10px;color:var(--text3);letter-spacing:1px">STAGE</th>
-          <th style="text-align:left;padding:8px 12px;font-size:10px;color:var(--text3);letter-spacing:1px">ACTIONS</th>
-        </tr></thead>
-        <tbody>
-        ${leads.map(l=>`
-          <tr style="border-bottom:1px solid var(--border)" id="lead-${l.id}">
-            <td style="padding:12px;font-size:13px;color:var(--text)">${l.name}</td>
-            <td style="padding:12px;font-size:12px;color:var(--text2)">${l.business||'—'}</td>
-            <td style="padding:12px;font-size:11px;color:var(--text3)">${l.phone||''} ${l.email||''}</td>
-            <td style="padding:12px"><span class="stage ${l.stage}">${l.stage}</span></td>
-            <td style="padding:12px">
-              <select class="select" style="width:120px;padding:4px 8px;font-size:11px" onchange="updateLeadStage('${l.id}',this.value)">
-                ${stages.map(s=>`<option value="${s}" ${s===l.stage?'selected':''}>${s}</option>`).join('')}
-              </select>
-              <button class="btn-danger" style="margin-left:6px" onclick="deleteLead('${l.id}')">✕</button>
-            </td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>` : '<div class="empty-state"><div class="empty-state-icon">👥</div><p>No leads yet. Start adding contacts!</p></div>'}`;
-}
-
-async function addLead() {
-  const name = document.getElementById('ld-name').value.trim();
-  if (!name) return;
-  const leads = appState.data.disciplScreens.leads || [];
-  leads.unshift({id:uid(),name,business:document.getElementById('ld-biz').value,phone:document.getElementById('ld-phone').value,email:document.getElementById('ld-email').value,stage:document.getElementById('ld-stage').value,notes:document.getElementById('ld-notes').value,createdAt:new Date().toISOString()});
-  await StorageService.saveData('disciplScreens.leads', leads);
-  appState.data = StorageService.getData();
-  navigate('discipl','leads');
-  showToast('Lead added!','success');
-}
-
-async function updateLeadStage(id, stage) {
-  const leads = appState.data.disciplScreens.leads;
-  const l = leads.find(x=>x.id===id);
-  if (l) { l.stage=stage; await StorageService.saveData('disciplScreens.leads',leads); appState.data=StorageService.getData(); navigate('discipl','leads'); showToast('Stage updated','success'); }
-}
-
-async function deleteLead(id) {
-  const leads = appState.data.disciplScreens.leads.filter(l=>l.id!==id);
-  await StorageService.saveData('disciplScreens.leads', leads);
-  appState.data = StorageService.getData();
-  navigate('discipl','leads');
-  showToast('Lead deleted','');
-}
-
-function filterLeads() {
-  const q = document.getElementById('ld-search').value.toLowerCase();
-  document.querySelectorAll('[id^="lead-"]').forEach(el => { el.style.display=el.textContent.toLowerCase().includes(q)?'':'none'; });
-}
-
-function renderScreens() {
-  const screens = (appState.data?.disciplScreens?.screens)||[];
-  const statuses = ['planned','active','maintenance','removed'];
-  return `
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-title">ADD SCREEN</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <input class="input" id="sc-name" placeholder="Screen name..." style="flex:1;min-width:160px">
-        <input class="input" id="sc-gym" placeholder="Gym name..." style="flex:1;min-width:160px">
-        <input class="input" id="sc-loc" placeholder="Location/City..." style="width:150px">
-        <select class="select" id="sc-status" style="width:130px">${statuses.map(s=>`<option value="${s}">${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('')}</select>
-        <input class="input" id="sc-date" type="date" style="width:150px">
-        <button class="btn" onclick="addScreen()">+ ADD</button>
-      </div>
-      <textarea class="textarea" id="sc-notes" placeholder="Notes..." style="margin-top:10px;min-height:60px"></textarea>
-    </div>
-    ${screens.length ? `
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">
-      ${screens.map(s=>`
-        <div class="card-sm">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
-            <div>
-              <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px">${s.name}</div>
-              <span class="screen-status ${s.status}">${s.status}</span>
-            </div>
-            <button class="btn-danger" onclick="deleteScreen('${s.id}')">✕</button>
-          </div>
-          <div style="font-size:12px;color:var(--text2);margin-bottom:4px">🏋 ${s.gym||'—'}</div>
-          <div style="font-size:12px;color:var(--text3)">📍 ${s.location||'—'}</div>
-          ${s.installDate?`<div style="font-size:11px;color:var(--text3);margin-top:6px">Installed: ${formatDate(s.installDate)}</div>`:''}
-          ${s.notes?`<div style="font-size:11px;color:var(--text3);margin-top:6px;border-top:1px solid var(--border);padding-top:6px">${s.notes}</div>`:''}
+      <div class="gym-list-body">${filtered.map((g, i) => `
+        <div class="gym-list-row">
+          <div class="name">${g.name}</div>
+          <div class="loc-tag">${g.loc}</div>
+          <div class="idx">${i + 1}</div>
         </div>`).join('')}
-    </div>` : '<div class="empty-state"><div class="empty-state-icon">📺</div><p>No screens registered yet</p></div>'}`;
+      </div>`;
+  }
 }
 
-async function addScreen() {
-  const name = document.getElementById('sc-name').value.trim();
-  if (!name) return;
-  const screens = appState.data.disciplScreens.screens || [];
-  screens.push({id:uid(),name,gym:document.getElementById('sc-gym').value,location:document.getElementById('sc-loc').value,status:document.getElementById('sc-status').value,installDate:document.getElementById('sc-date').value||null,notes:document.getElementById('sc-notes').value,createdAt:new Date().toISOString()});
-  await StorageService.saveData('disciplScreens.screens', screens);
-  appState.data = StorageService.getData();
-  navigate('discipl','screens');
-  showToast('Screen added!','success');
+function filterLocality(loc) {
+  activeLocality = loc;
+  renderGyms();
 }
 
-async function deleteScreen(id) {
-  const screens = appState.data.disciplScreens.screens.filter(s=>s.id!==id);
-  await StorageService.saveData('disciplScreens.screens', screens);
-  appState.data = StorageService.getData();
-  navigate('discipl','screens');
+function setView(v) {
+  currentView = v;
+  document.getElementById('gridBtn').classList.toggle('active', v === 'grid');
+  document.getElementById('listBtn').classList.toggle('active', v === 'list');
+  renderGyms();
 }
 
-function renderLocker() {
-  const locker = appState.data?.disciplScreens?.locker || {};
-  const notes = locker.notes || [];
-  const ideas = locker.businessIdeas || [];
-  return `
-    <div class="grid-2">
-      <div>
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-title">ADD TO LOCKER</div>
-          <div class="field"><label>Title</label><input class="input" id="lk-title" placeholder="Title..."></div>
-          <div class="field"><label>Content</label><textarea class="textarea" id="lk-body" placeholder="Notes, research, info..." style="min-height:80px"></textarea></div>
-          <select class="select" id="lk-type" style="margin-bottom:10px">
-            <option value="notes">Note</option>
-            <option value="research">Research</option>
-            <option value="businessIdeas">Business Idea</option>
-          </select>
-          <button class="btn" onclick="addToLocker()">+ SAVE</button>
-        </div>
+/* ═══════════════════════════════════════
+   RENDER SETTINGS
+═══════════════════════════════════════ */
+async function renderSettings() {
+  const gyms = await getGyms();
+  initLocSuggestions(gyms);
+
+  const query = document.getElementById('settingsSearch').value.trim().toLowerCase();
+  const filtered = query
+    ? gyms.filter(g => g.name.toLowerCase().includes(query) || g.loc.toLowerCase().includes(query))
+    : gyms;
+  const sorted = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+
+  document.getElementById('gymCountLabel').textContent = gyms.length + ' gyms';
+
+  const container = document.getElementById('settingsList');
+  if (!sorted.length) {
+    container.innerHTML = `<div style="padding:20px 18px; color:var(--text-muted); font-size:13px;">No gyms match your search.</div>`;
+    return;
+  }
+
+  container.innerHTML = sorted.map(g => `
+    <div class="settings-gym-row">
+      <div class="settings-gym-info">
+        <div class="name">${g.name}</div>
+        <div class="loc">${g.loc}</div>
       </div>
-      <div>
-        <div class="card">
-          <div class="card-title">LOCKED ITEMS (${notes.length + ideas.length + (locker.research||[]).length})</div>
-          ${[...notes.map(n=>({...n,_type:'Note'})),...(locker.research||[]).map(r=>({...r,_type:'Research'})),...ideas.map(i=>({...i,_type:'Idea'}))].map(item=>`
-            <div class="list-item">
-              <div style="flex:1">
-                <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
-                  <span class="tag accent">${item._type}</span>
-                  <span style="font-size:12px;color:var(--text);font-weight:500">${item.title}</span>
-                </div>
-                <div style="font-size:12px;color:var(--text3);line-height:1.5">${item.body||item.text||''}</div>
-              </div>
-              <button class="btn-danger" onclick="deleteLockerItem('${item._type.toLowerCase()}','${item.id}')">✕</button>
-            </div>`).join('') || '<div class="empty-state"><p>Locker is empty</p></div>'}
-        </div>
-      </div>
-    </div>`;
+      <button class="btn-delete" onclick="deleteGym(${g.id})">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        Remove
+      </button>
+    </div>`).join('');
 }
 
-async function addToLocker() {
-  const title = document.getElementById('lk-title').value.trim();
-  const body = document.getElementById('lk-body').value.trim();
-  if (!title) return;
-  const type = document.getElementById('lk-type').value;
-  const locker = appState.data.disciplScreens.locker;
-  locker[type] = locker[type] || [];
-  locker[type].push({id:uid(),title,body,createdAt:new Date().toISOString()});
-  await StorageService.saveData('disciplScreens.locker', locker);
-  appState.data = StorageService.getData();
-  navigate('discipl','locker');
-  showToast('Saved to locker!','success');
+/* ═══════════════════════════════════════
+   ADD / DELETE / RESET
+═══════════════════════════════════════ */
+async function addGym() {
+  const name = document.getElementById('addName').value.trim();
+  const loc  = document.getElementById('addLoc').value.trim();
+  const msg  = document.getElementById('addMsg');
+  const btn  = document.getElementById('btnAdd');
+
+  if (!name || !loc) {
+    msg.className = 'form-msg error';
+    msg.textContent = 'Please enter both a gym name and a locality.';
+    return;
+  }
+
+  const gyms = await getGyms();
+  if (gyms.some(g => g.name.toLowerCase() === name.toLowerCase() && g.loc.toLowerCase() === loc.toLowerCase())) {
+    msg.className = 'form-msg error';
+    msg.textContent = `"${name}" in ${loc} already exists.`;
+    return;
+  }
+
+  const newId = gyms.length ? Math.max(...gyms.map(g => g.id || 0)) + 1 : 1;
+  const updated = [...gyms, {name, loc, id: newId}];
+
+  btn.disabled = true;
+  const cfg = getConfig();
+  if (cfg.key && cfg.bin) { await pushGyms(updated); } else { saveLocal(updated); }
+  btn.disabled = false;
+
+  msg.className = 'form-msg success';
+  msg.textContent = `"${name}" added successfully.`;
+  document.getElementById('addName').value = '';
+  document.getElementById('addLoc').value = '';
+  renderSettings();
+  setTimeout(() => { msg.className = 'form-msg'; }, 3000);
 }
 
-async function deleteLockerItem(type, id) {
-  const typeMap = {note:'notes',research:'research',idea:'businessIdeas'};
-  const key = typeMap[type] || type+'s';
-  const locker = appState.data.disciplScreens.locker;
-  const arr = key==='notes'?locker.notes:key==='research'?locker.research:locker.businessIdeas;
-  if (arr) { const idx = arr.findIndex(x=>x.id===id); if(idx>-1) arr.splice(idx,1); }
-  await StorageService.saveData('disciplScreens.locker', locker);
-  appState.data = StorageService.getData();
-  navigate('discipl','locker');
+async function deleteGym(id) {
+  const gyms = await getGyms();
+  const gym  = gyms.find(g => g.id === id);
+  if (!gym) return;
+  if (!confirm(`Remove "${gym.name}" (${gym.loc})?`)) return;
+  const updated = gyms.filter(g => g.id !== id);
+  const cfg = getConfig();
+  if (cfg.key && cfg.bin) { await pushGyms(updated); } else { saveLocal(updated); }
+  renderSettings();
+  renderGyms();
 }
 
-function renderPlanning() {
-  const pb = appState.data?.disciplScreens?.planningBoard || {};
-  const tasks = pb.tasks || [];
-  const opps = pb.opportunities || [];
-  const followUps = pb.followUps || [];
-  return `
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-title">ADD PLANNING ITEM</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <input class="input" id="pb-text" placeholder="Item description..." style="flex:1;min-width:200px">
-        <select class="select" id="pb-type" style="width:160px">
-          <option value="tasks">Task</option>
-          <option value="opportunities">Opportunity</option>
-          <option value="followUps">Follow-up</option>
-        </select>
-        <button class="btn" onclick="addPlanItem()">+ ADD</button>
-      </div>
-    </div>
-    <div class="grid-3">
-      <div class="card">
-        <div class="card-title">📋 TASKS (${tasks.length})</div>
-        ${tasks.map(t=>`<div class="list-item"><div class="checkbox ${t.done?'checked':''}" onclick="togglePlanTask('${t.id}')"></div><div class="list-item-content"><div class="list-item-title" style="${t.done?'text-decoration:line-through;opacity:0.5':''}">${t.text}</div></div><button class="btn-danger" onclick="deletePlanItem('tasks','${t.id}')">✕</button></div>`).join('') || '<div class="empty-state"><p>No tasks</p></div>'}
-      </div>
-      <div class="card">
-        <div class="card-title">🚀 OPPORTUNITIES (${opps.length})</div>
-        ${opps.map(o=>`<div class="list-item"><div class="list-item-content"><div class="list-item-title">${o.text}</div><div class="list-item-sub">${formatDate(o.createdAt)}</div></div><button class="btn-danger" onclick="deletePlanItem('opportunities','${o.id}')">✕</button></div>`).join('') || '<div class="empty-state"><p>No opportunities</p></div>'}
-      </div>
-      <div class="card">
-        <div class="card-title">🔔 FOLLOW-UPS (${followUps.length})</div>
-        ${followUps.map(f=>`<div class="list-item"><div class="list-item-content"><div class="list-item-title">${f.text}</div><div class="list-item-sub">${formatDate(f.createdAt)}</div></div><button class="btn-danger" onclick="deletePlanItem('followUps','${f.id}')">✕</button></div>`).join('') || '<div class="empty-state"><p>No follow-ups</p></div>'}
-      </div>
-    </div>`;
+async function resetData() {
+  if (!confirm('Reset to the default 143 gyms? Any gyms you added will be removed.')) return;
+  const cfg = getConfig();
+  if (cfg.key && cfg.bin) { await pushGyms(DEFAULT_GYMS); }
+  else { saveLocal(DEFAULT_GYMS); }
+  renderSettings();
+  renderGyms();
 }
 
-async function addPlanItem() {
-  const text = document.getElementById('pb-text').value.trim();
-  if (!text) return;
-  const type = document.getElementById('pb-type').value;
-  const pb = appState.data.disciplScreens.planningBoard;
-  pb[type] = pb[type] || [];
-  pb[type].push({id:uid(),text,done:false,createdAt:new Date().toISOString()});
-  await StorageService.saveData('disciplScreens.planningBoard', pb);
-  appState.data = StorageService.getData();
-  navigate('discipl','planning');
-  showToast('Added!','success');
+/* ═══════════════════════════════════════
+   PAGE SWITCHING
+═══════════════════════════════════════ */
+function showPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  btn.classList.add('active');
+  if (page === 'settings') {
+    renderSettings();
+    const cfg = getConfig();
+    if (cfg.key) {
+      document.getElementById('cfgApiKey').value = cfg.key;
+      document.getElementById('cfgBinId').value = cfg.bin || '';
+      updateConnectedUI(true);
+    }
+  }
+  if (page === 'finder') renderGyms();
 }
 
-async function togglePlanTask(id) {
-  const pb = appState.data.disciplScreens.planningBoard;
-  const t = pb.tasks.find(x=>x.id===id);
-  if(t){t.done=!t.done;await StorageService.saveData('disciplScreens.planningBoard',pb);appState.data=StorageService.getData();navigate('discipl','planning');}
-}
-
-async function deletePlanItem(type, id) {
-  const pb = appState.data.disciplScreens.planningBoard;
-  pb[type] = pb[type].filter(x=>x.id!==id);
-  await StorageService.saveData('disciplScreens.planningBoard', pb);
-  appState.data = StorageService.getData();
-  navigate('discipl','planning');
-}
-
-if (checkLogin()) { initApp(); } else { renderLogin(); }
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+(async function init() {
+  const cfg = getConfig();
+  if (cfg.key && cfg.bin) {
+    updateConnectedUI(true);
+    try {
+      CACHE = await fetchGyms(cfg.key, cfg.bin);
+    } catch(e) {
+      CACHE = loadLocal();
+    }
+  } else {
+    CACHE = loadLocal();
+  }
+  renderGyms();
+})();
 </script>
 </body>
 </html>
